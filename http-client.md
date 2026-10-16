@@ -2,10 +2,10 @@
 
 ## 이 프로젝트에서의 변천사
 
-| 모듈 | 이전 | 이후 |
-|------|------|------|
-| `airkorea-adapter` | `OkHttpClient` (직접 의존성 추가) | `RestClient` |
-| `kma-adapter` | `RestTemplate` (Spring 제공) | `RestClient` |
+| 모듈 | 1단계 | 2단계 | 3단계 |
+|------|-------|-------|-------|
+| `airkorea-adapter` | `OkHttpClient` | `RestClient` | `@HttpExchange` 인터페이스 |
+| `kma-adapter` | `RestTemplate` | `RestClient` | `@HttpExchange` 인터페이스 |
 
 ## RestClient란?
 
@@ -58,6 +58,80 @@ val response = restClient.get()
 - URL 인코딩 자동 처리
 - base URL은 `application.yml`로 분리되어 코드 변경 없이 수정 가능
 - 파라미터가 명시적으로 분리되어 가독성 향상
+
+## @HttpExchange 인터페이스 패턴
+
+Spring 6.0 (Spring Boot 3.0+)에서 추가된 기능. Retrofit처럼 인터페이스에 어노테이션만 붙이면 HTTP 클라이언트 구현체를 자동으로 만들어준다.
+
+### 인터페이스 정의
+
+```kotlin
+interface AirKoreaApi {
+
+    @GetExchange("/getMsrstnAcctoRltmMesureDnsty")
+    fun getMeasurementData(
+        @RequestParam("stationName") stationName: String,
+        @RequestParam("serviceKey") serviceKey: String,
+        @RequestParam("dataTerm") dataTerm: String,
+        @RequestParam("pageNo") pageNo: Int,
+        @RequestParam("numOfRows") numOfRows: Int,
+        @RequestParam("returnType") returnType: String,
+        @RequestParam("ver") ver: String
+    ): String
+}
+```
+
+### 빈 등록 (Config)
+
+```kotlin
+@Bean
+fun airKoreaApi(): AirKoreaApi {
+    val restClient = RestClient.builder()
+        .baseUrl(baseUrl)
+        .build()
+    return HttpServiceProxyFactory
+        .builderFor(RestClientAdapter.create(restClient))
+        .build()
+        .createClient(AirKoreaApi::class.java)
+}
+```
+
+### 호출 (Adapter)
+
+```kotlin
+// RestClient 직접 사용 방식 (이전)
+val response = restClient.get()
+    .uri { b -> b.path("/getMsrstnAcctoRltmMesureDnsty")
+        .queryParam("stationName", stationName)
+        ...
+        .build() }
+    .retrieve()
+    .body(String::class.java)
+
+// @HttpExchange 방식 (현재)
+val response = airKoreaApi.getMeasurementData(
+    stationName = stationName,
+    serviceKey = apiKey,
+    ...
+)
+```
+
+### 장점
+
+- HTTP 호출 방법(경로, 파라미터 구성)이 어댑터 코드에서 분리됨
+- 컴파일 타임에 파라미터 누락 감지 가능
+- 테스트 시 `mockk<AirKoreaApi>()`로 외부 API 의존성을 쉽게 끊을 수 있음
+
+### 프로젝트 내 인터페이스 목록
+
+| 인터페이스 | 파일 | 대상 API |
+|-----------|------|---------|
+| `AirKoreaApi` | `AirKoreaApi.kt` | 에어코리아 실시간 측정 |
+| `StationApi` | `AirKoreaApi.kt` | 에어코리아 측정소 목록 |
+| `KmaApi` | `KmaApi.kt` | 기상청 초단기실황, 단기예보 |
+| `KmaMidApi` | `KmaApi.kt` | 기상청 중기육상예보, 중기기온 |
+
+---
 
 ## application.yml에서 URL 관리
 
