@@ -47,3 +47,32 @@ UseCase는 교체될 가능성이 없으므로 인터페이스는 불필요한 c
 ## 판단 기준
 
 새 기능을 추가할 때 기존 클래스를 건드려야 한다면 구조를 재검토할 신호.
+
+## UseCase 빈 등록 방식 — 도메인 모듈의 Spring 의존 문제
+
+UseCase를 `core:domain`에 두면 Spring 빈 등록 방법이 문제가 됨.
+
+| 안 | 방법 | 문제 |
+|----|------|------|
+| A | `@Configuration` + `@Bean` 수동 등록 | UseCase 추가마다 수동 등록 번거로움 |
+| B | `core:domain`에 `@Component` + `spring-context` 추가 | Spring 버전 변경 시 도메인 모듈도 영향받음 |
+| C | `jakarta.inject` 표준 어노테이션 사용 | — |
+
+### 채택: C안 (`jakarta.inject`)
+
+`jakarta.inject-api`는 Java 표준(JSR-330)으로 Spring 비의존.
+Spring Boot가 JSR-330을 지원하므로 `@Named` + `@Inject constructor`만으로 자동 빈 등록 가능.
+
+```kotlin
+@Named  // @Component 역할 (jakarta.inject 표준)
+class GetAirQualityUseCase @Inject constructor(  // @Autowired 역할
+    private val airQualityPort: AirQualityPort
+) {
+    fun execute(lat: Double, lng: Double): AirQualityResponse? =
+        airQualityPort.getAirQuality(lat, lng)
+}
+```
+
+- `core:domain`에 Spring 의존 없음 → Spring 버전 변경에 무관
+- UseCase 추가 시 별도 설정 불필요
+- Hilt의 `@Inject` + `@HiltViewModel`과 동일한 철학
