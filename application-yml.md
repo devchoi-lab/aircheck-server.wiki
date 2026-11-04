@@ -7,6 +7,35 @@ Spring Boot 애플리케이션의 설정 파일. 두 가지 역할을 한다.
 
 ---
 
+## Spring Boot의 철학 — Convention over Configuration
+
+Spring Boot의 핵심 철학은 **"관례를 따르면 설정 안 해도 된다"** 는 것이다.
+
+클래스패스에 어떤 라이브러리가 있는지 보고, 개발자가 명시적으로 설정하지 않아도 자동으로 동작하게 해준다. 이를 **자동 구성(Auto Configuration)** 이라고 한다.
+
+예를 들어:
+- MariaDB 드라이버가 있으면 → `spring.datasource.*` 읽어서 자동으로 DB 연결
+- Caffeine이 있으면 → `spring.cache.*` 읽어서 자동으로 캐시 설정
+- springdoc이 있으면 → `springdoc.*` 읽어서 자동으로 Swagger UI 설정
+
+`spring.datasource` 같은 **Spring Boot 기본 속성**은 프레임워크가 직접 읽는 값이다. 별도 코드 없이 값만 정의해두면 알아서 연결된다.
+
+반면 `weather.provider`, `airkorea.api-key` 같은 **커스텀 속성**은 Spring Boot가 모르는 값이다. 개발자가 직접 `@Value`나 `@ConfigurationProperties`로 읽어야 한다.
+
+### 장단점
+
+장점:
+- 반복적인 설정 코드가 줄어든다
+- 빠르게 시작할 수 있다
+
+단점:
+- 명시적이지 않아서 어디서 연결되는지 처음엔 파악하기 어렵다
+- 자동 구성이 의도와 다르게 동작할 경우 디버깅이 어렵다
+
+> 익숙해지는 방법은 하나씩 문제를 겪으면서 쌓는 것이다. "이게 왜 동작하지?"보다 "이게 어떤 상황에서 필요한가"를 이해하는 게 중요하다.
+
+---
+
 ## 환경변수 참조
 
 ```yaml
