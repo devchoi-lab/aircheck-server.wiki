@@ -108,7 +108,7 @@ GetCombinedWeatherUseCase의 동작을 테스트해야지.
 공기질을 주지 않는 airQuality의 mock을 만들자.
 
 그렇게 각각 데이터를 가져오지 못했을때, 에러를 주는지 확인하는 테스트를 만들것이다. 이게 계약이기 때문이다.
-KmaWeatherResponse의 각 항목이 null일경우 에러도 잘담기는지 테스트해야겠네.
+KmaWeather의 각 항목이 null일경우 에러도 잘담기는지 테스트해야겠네.
 리턴값으로 각 항목이 없어도 필드를 null로 채우고, errors에 잘 담기는지 테스트하면 될것 같다.
 
 ## mock

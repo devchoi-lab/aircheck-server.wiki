@@ -50,7 +50,7 @@ Open-Meteo 시절에 정의한 응답 모델(`WeatherCondition` 등)에 KMA 응�
 - 응답 JSON이 바뀌는 breaking change. 클라이언트가 서버 정리를 따르는 방침.
 - 클라이언트는 모든 값이 `null`일 수 있다고 가정해야 한다.
 - 부수 효과: 최고기온 `Double.MIN_VALUE` 센티널 버그(#117)가 사라졌다.
-- 현재 날씨의 `weatherCondition`은 #119 전까지 건조한 날 `null`이다.
+- 현재 날씨의 `weatherCondition`은 #119에서 제거했고, 강수형태(`precipitationType`)가 PTY 값 그대로 내려간다.
 
 ## 결정 과정 메모
 이 결정은 AI가 초안을 정리하고 사용자가 리뷰해 바로잡는 방식으로 진행했다. 리뷰에서 바로잡은 점:

@@ -3,6 +3,10 @@
 ## 상태
 기각 (2026-11-04)
 
+> **참고 (2026-11-11)**
+> - 이 기록이 기각한 것은 응답 모델의 **속성을 `DataResult<T>`로 감싸는 구조**다. 포트·유스케이스 경계에서 `kotlin.Result`를 쓰는 것은 별개이고 현재 사용 중이다 (#124, #125).
+> - 본문의 타입 이름은 당시 이름이다. 현재는 `CombinedWeatherResult` → `CombinedWeather`, `KmaWeatherResponse` → `KmaWeather`, `AirQualityResponse` → `AirQuality` (#126).
+
 ## 관련 링크
 - 이슈: https://github.com/devchoi-lab/aircheck-server/issues/112
 - PR: https://github.com/devchoi-lab/aircheck-server/pull/115

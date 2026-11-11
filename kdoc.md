@@ -11,4 +11,4 @@
 * 마크다운 문법 지원 (코드블록, 표, 링크 등)
 * **Dokka**로 모아서 HTML 문서 자동 생성 가능 (Javadoc 생성기 역할)
 
-> `AirKoreaItem`의 각 필드 주석, `KstTimeUtils.kt`의 함수 설명, `KmaApi.kt`의 카테고리 표 — 전부 KDoc 문법으로 작성됨. Dokka로 돌리면 그대로 API 문서 사이트가 될 수 있음.
+> `AirKoreaItemDto`의 각 필드 주석, `KstTimeUtils.kt`의 함수 설명, `KmaApi.kt`의 카테고리 표 — 전부 KDoc 문법으로 작성됨. Dokka로 돌리면 그대로 API 문서 사이트가 될 수 있음.

@@ -46,5 +46,5 @@ enum이 별도 Schemas 항목으로 분리되지 않고 필드 안에 inline으�
 
 | 위치 | 용도 |
 |------|------|
-| `AirQualityResponse` 필드 | 각 필드의 설명과 예시값 |
+| `AirQuality` 필드 | 각 필드의 설명과 예시값 |
 | `MeasurementFlag` enum | 타입 설명 및 값 목록 표시 |

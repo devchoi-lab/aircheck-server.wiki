@@ -68,7 +68,7 @@ Spring Boot가 JSR-330을 지원하므로 `@Named` + `@Inject constructor`만으
 class GetAirQualityUseCase @Inject constructor(  // @Autowired 역할
     private val airQualityPort: AirQualityPort
 ) {
-    fun execute(lat: Double, lng: Double): AirQualityResponse? =
+    fun execute(lat: Double, lng: Double): Result<AirQuality> =
         airQualityPort.getAirQuality(lat, lng)
 }
 ```

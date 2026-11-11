@@ -21,11 +21,11 @@
 ```kotlin
 // kotlinx.serialization
 @Serializable
-data class AirKoreaResponse(val response: AirKoreaBody? = null)
+data class AirKoreaDto(val response: AirKoreaBodyDto? = null)
 
 // Jackson
 @JsonIgnoreProperties(ignoreUnknown = true)
-data class AirKoreaResponse(val response: AirKoreaBody? = null)
+data class AirKoreaDto(val response: AirKoreaBodyDto? = null)
 ```
 
 기본적인 사용은 비슷하다. Jackson은 모르는 필드가 있으면 기본적으로 에러를 내기 때문에 `@JsonIgnoreProperties(ignoreUnknown = true)`를 붙여야 한다.
@@ -62,7 +62,7 @@ fun postWeather(@RequestBody request: WeatherRequest)
 fun getMeasurementData(...): String  // String 반환 후 수동 파싱
 ```
 
-typed return (`AirKoreaResponse`)을 쓰려면 `RestClient`에 kotlinx.serialization 메시지 컨버터를 등록해야 한다.
+typed return (`AirKoreaDto`)을 쓰려면 `RestClient`에 kotlinx.serialization 메시지 컨버터를 등록해야 한다.
 
 ```kotlin
 // Config에서 컨버터 등록
@@ -72,7 +72,7 @@ val restClient = RestClient.builder()
     .build()
 
 // 그러면 인터페이스에서 바로 typed return 가능
-fun getMeasurementData(...): AirKoreaResponse
+fun getMeasurementData(...): AirKoreaDto
 ```
 
 현재는 변경 범위 대비 이득이 크지 않아 String 방식을 유지하고 있다.
