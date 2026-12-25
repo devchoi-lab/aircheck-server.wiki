@@ -24,21 +24,25 @@
 
 ## 이 프로젝트의 구조
 
-`GlobalExceptionHandler`가 예외를 같은 모양의 `ErrorResponse`로 바꾼다.
+`GlobalExceptionHandler`가 `ResponseEntityExceptionHandler`를 상속하고, 응답은 RFC 9457 형식인
+`ProblemDetail`로 내린다 (#219).
 
 ```json
-{ "status": 404, "error": "Not Found", "message": "요청한 데이터를 찾을 수 없습니다.", "path": "/weather/air" }
+{ "type": "about:blank", "title": "Not Found", "status": 404,
+  "detail": "요청한 데이터를 찾을 수 없습니다.", "instance": "/api/v1/weather/air" }
 ```
 
 | 예외 | 응답 | 로그 |
 |---|---|---|
-| `MissingServletRequestParameterException`, `MethodArgumentTypeMismatchException` | 400 | warn |
-| `ResponseStatusException` | 해당 상태 코드 | warn |
-| `DataNotFoundException` (하위: `LocationNotFoundException`, `AirQualityNotFoundException`) | 404 | warn (예외 타입 + 메시지) |
+| 스프링 MVC 예외 (파라미터 누락·타입 불일치 400, 없는 경로 404, 틀린 메서드 405 등) | 부모 클래스가 정한 상태 코드와 문구 | 4xx warn, 5xx error |
+| `ResponseStatusException` | 해당 상태 코드, `detail` 없음 | warn |
+| `InvalidRequestException` (하위: `InvalidSearchQueryException`) | 400, "요청 값이 올바르지 않습니다." | warn (예외 타입 + 메시지) |
+| `DataNotFoundException` (하위: `LocationNotFoundException`, `AirQualityNotFoundException`) | 404, "요청한 데이터를 찾을 수 없습니다." | warn (예외 타입 + 메시지) |
 | 그 외 `Exception` | 500, "서버 오류가 발생했습니다." | error + 스택 |
 
-- 예외 메시지(`e.message`)에는 좌표 같은 내부 정보가 있을 수 있어서 **로그에만** 남기고 응답에는 고정 문구를 쓴다.
-- Spring Boot 기본 오류 응답(`/error`)도 `application.yml`에서 `server.error.include-message: never`, `include-stacktrace: never`로 막아 두었다. 핸들러가 처리하는 예외는 이 설정과 무관하다.
+- 스프링 MVC 예외를 직접 하나씩 받지 않는 이유: `Exception` 핸들러가 먼저 잡아 404·405가 500으로 나가는 일이 생겼다. 부모 클래스가 스프링 예외를 한꺼번에 맞는 코드로 처리한다.
+- 예외 메시지(`e.message`)에는 좌표 같은 내부 정보가 있을 수 있어서 **로그에만** 남기고 응답에는 고정 문구를 쓴다. `ResponseStatusException`의 `reason`도 우리가 쓴 문구라 응답에서 뺀다.
+- 필터에서 막힌 요청(App Check 등)은 컨트롤러에 오지 않아 이 핸들러를 거치지 않고 Spring Boot 기본 오류 응답(`/error`)으로 나간다. `application.yml`의 `server.error.include-message: never`, `include-stacktrace: never`로 메시지는 막아 두었다.
 
 ## 도메인의 실패는 Result, 웹 경계에서 예외로
 
