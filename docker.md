@@ -1,4 +1,4 @@
-[52](https://github.com/choidev2026/aircheck-server/issues/52)
+[52](https://github.com/devchoi-lab/aircheck-server/issues/52)
 
 위 이슈에서 시작됨.
 
